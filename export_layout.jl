@@ -23,7 +23,7 @@ function flatten_nodes!(nodes::Vector{Dict{String,Any}}, node::UINode)
 end
 
 function generate_valid_export()
-    for attempt in 1:1000
+    for attempt in 1:10000
         candidate = simulate(generate_ui, (DEFAULT_UI_CONFIG, nothing))
         if candidate[:valid_tree] && isfinite(get_score(candidate))
             return candidate, get_retval(candidate)

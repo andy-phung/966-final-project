@@ -70,8 +70,8 @@ function validate_observations(observations::Vector{Observation})
         0 <= observation.grayscale <= 255 ||
             error("Observed grayscale must be between 0 and 255")
     end
-    length(observations) == 7 || (7 <= length(observations) <= 10) ||
-        error("This model requires 7 to 10 observations")
+    12 <= length(observations) <= 20 ||
+        error("This model requires 12 to 20 observations")
 end
 
 function observations_from_input(input)

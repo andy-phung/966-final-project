@@ -30,7 +30,7 @@ Generate the hierarchy first, then assign visual attributes. The entire process 
 ### 3.1 Sample the tree structure
 
 1. Sample `N_top`, the number of initial top-level rectangles, from 2 through 3.
-2. Sample the remaining-node count `M` from `7 - N_top` through `10 - N_top`, so the total node count `N_top + M` is between 7 and 10 inclusive.
+2. Sample a total node count `N` uniformly from 12 through 20 inclusive.
 3. Begin with the `N_top` top-level nodes, all parented to the screen root.
 4. Randomly expand the tree. The intended approach is to iterate through leaves and add nodes with a configurable probability. A node should be able to acquire multiple children, so that the result contains branching groups rather than predominantly chains.
 5. If an addition would exceed depth 3, add the new node as a sibling of the target leaf instead (i.e. under the target leaf's parent).
@@ -170,7 +170,7 @@ Keep the project small and readable. Prefer straightforward Julia functions for 
 
 Before implementing inference, verify that:
 
-- The model generates diverse layouts with 2–3 top-level nodes, 7–10 total rectangles inclusive, and maximum depth 3.
+- The model generates diverse layouts with 2–3 top-level nodes, 12–20 total rectangles inclusive, and maximum depth 3.
 - All non-root nodes have one valid parent and the tree is acyclic.
 - Descendant geometry depends on actual sampled parent geometry.
 - Generated layouts exhibit both strong and weak adherence to each intended Gestalt cue.

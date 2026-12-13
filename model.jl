@@ -104,27 +104,55 @@ end
 
 @gen function generate_ui(config::UIConfig=DEFAULT_UI_CONFIG, node_count=nothing)
     if node_count === nothing
-        N = @trace(uniform_discrete(7, 10), :N)
+        N = @trace(uniform_discrete(12, 20), :N)
     else
         N = Int(node_count)
     end
 
-    parent_ids = Dict{Int,Int}()
+    N_top = @trace(uniform_discrete(2, 3), :N_top)
+
+    order_keys = Dict{Int,Float64}()
     for id in 1:N
-        possible_parents = Int[]
-        push!(possible_parents, 0)
-        for candidate in 1:N
-            candidate != id && push!(possible_parents, candidate)
-        end
+        order_keys[id] = @trace(normal(0.0, 1.0), (:order_key, id))
+    end
+    order = sort(collect(1:N); by=id -> order_keys[id])
+    root_ids = Set(order[1:N_top])
 
-        weights = zeros(Float64, length(possible_parents))
-        weights[1] = 0.25
-        for index in 2:length(possible_parents)
-            weights[index] = 0.75 / (length(possible_parents) - 1)
+    parent_ids = Dict{Int,Int}()
+    depths = Dict{Int,Int}()
+    processed = Int[]
+    for id in order
+        if id in root_ids
+            weights = zeros(Float64, N + 1)
+            weights[1] = 1.0
+            parent_index = @trace(categorical(weights), (:parent, id))
+            parent_ids[id] = 0
+            depths[id] = 1
+            push!(processed, id)
+        else
+            eligible = [
+                candidate for candidate in processed
+                if get(depths, candidate, 1) < 3
+            ]
+            if isempty(eligible)
+                weights = zeros(Float64, N + 1)
+                weights[1] = 1.0
+                parent_index = @trace(categorical(weights), (:parent, id))
+                parent_ids[id] = 0
+                continue
+            end
+            weights = zeros(Float64, N + 1)
+            for candidate in eligible
+                weights[candidate + 1] = 1.0 / length(eligible)
+            end
+            parent_index = @trace(
+                categorical(weights),
+                (:parent, id),
+            )
+            parent_ids[id] = parent_index - 1
+            depths[id] = depths[parent_ids[id]] + 1
+            push!(processed, id)
         end
-
-        parent_index = @trace(categorical(weights), (:parent, id))
-        parent_ids[id] = possible_parents[parent_index]
     end
 
     valid = tree_is_valid(parent_ids, N)

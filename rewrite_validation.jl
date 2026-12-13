@@ -27,27 +27,28 @@ for seed in 1:20
     Random.seed!(seed)
     tr = nothing
     roots = UINode[]
-    for attempt in 1:100
-        candidate = simulate(generate_ui, (DEFAULT_UI_CONFIG, 8))
+    sample_node_count = rand(12:20)
+    for attempt in 1:10000
+        candidate = simulate(generate_ui, (DEFAULT_UI_CONFIG, sample_node_count))
         if isfinite(get_score(candidate)) && candidate[:valid_tree]
             tr = candidate
             roots = get_retval(candidate)
             break
         end
     end
-    tr === nothing && error("Could not sample valid 8-node trace")
-    if count_nodes(roots) != 8
+    tr === nothing && error("Could not sample valid $sample_node_count-node trace")
+    if count_nodes(roots) != sample_node_count
         println("roots=", length(roots), " count=", count_nodes(roots))
         for root in roots
             println("root ", root.id, " children=", length(root.children))
         end
         println("valid choice=", tr[:valid_tree])
     end
-    @assert count_nodes(roots) == 8
+    @assert count_nodes(roots) == sample_node_count
     @assert length(roots) >= 2
     @assert length(roots) <= 3
     _, parents = flat_nodes(roots)
-    for id in 1:8
+    for id in 1:sample_node_count
         haskey(parents, id)
     end
 end
@@ -55,19 +56,20 @@ println("model_generation_ok")
 
 # Validate conditioning on exported attributes with the same model.
 function find_fresh_trace()
+    validation_node_count = rand(12:20)
     for attempt in 1:1000
-        candidate = simulate(generate_ui, (DEFAULT_UI_CONFIG, 8))
+        candidate = simulate(generate_ui, (DEFAULT_UI_CONFIG, validation_node_count))
         if candidate[:valid_tree] && isfinite(get_score(candidate))
-            return candidate, get_retval(candidate)
+            return candidate, get_retval(candidate), validation_node_count
         end
     end
-    return nothing, UINode[]
+    return nothing, UINode[], validation_node_count
 end
-fresh, fresh_roots = find_fresh_trace()
+fresh, fresh_roots, validation_node_count = find_fresh_trace()
 fresh === nothing && error("Could not create fresh validation trace")
 
 nodes, parents = flat_nodes(fresh_roots)
-@assert length(nodes) == 8
+@assert length(nodes) == validation_node_count
 observations = Observation[
     Observation(
         id,
@@ -84,7 +86,7 @@ function find_conditioned_trace(observations)
     choices = observation_choice_map(observations)
     for attempt in 1:10000
         try
-            candidate, = generate(generate_ui, (DEFAULT_UI_CONFIG, 8), choices)
+            candidate, = generate(generate_ui, (DEFAULT_UI_CONFIG, validation_node_count), choices)
             if isfinite(get_score(candidate))
                 return candidate
             end
@@ -114,7 +116,7 @@ altered_score = -Inf
 function find_altered_trace(choices)
     for attempt in 1:10000
         try
-            candidate, = generate(generate_ui, (DEFAULT_UI_CONFIG, 8), choices)
+            candidate, = generate(generate_ui, (DEFAULT_UI_CONFIG, validation_node_count), choices)
             if isfinite(get_score(candidate))
                 return candidate
             end
@@ -145,12 +147,12 @@ function run_parent_validation(start_trace)
     local_changes = 0
     local_distinct = Set{String}()
     for iteration in 1:500
-        before_parents = extract_parent_ids(get_retval(trace), 8)
-        id = rand(1:8)
+        before_parents = extract_parent_ids(get_retval(trace), validation_node_count)
+        id = rand(1:validation_node_count)
         new_trace, accepted = mh(trace, select((:parent, id)))
         trace = new_trace
-        after_parents = extract_parent_ids(get_retval(trace), 8)
-        push!(local_distinct, parent_tree_key(after_parents, 8))
+        after_parents = extract_parent_ids(get_retval(trace), validation_node_count)
+        push!(local_distinct, parent_tree_key(after_parents, validation_node_count))
         if before_parents != after_parents
             local_changes += 1
         end
@@ -158,7 +160,7 @@ function run_parent_validation(start_trace)
         for address in keys(before_keys)
             @assert choices[address] == before_keys[address]
         end
-        @assert validate_parent_tree(after_parents, 8)
+        @assert validate_parent_tree(after_parents, validation_node_count)
     end
     return local_changes, local_distinct
 end
