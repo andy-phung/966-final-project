@@ -98,6 +98,13 @@ The model should vary adherence to these four principles across generated layout
 | Similarity | Common nominal sibling dimensions and color, with occasional substantial size/color deviations. |
 | Alignment | Common arrangement axis and nominal positions, with occasional substantial horizontal/vertical offsets and deviations in individual gaps. |
 
+The implementation uses the following initial tuning:
+
+- Shared spacing is between 0.005 and 0.10 of the parent's longer dimension. It is in the small-spacing range with probability 0.95 and in the larger range with probability 0.05.
+- Figure/ground is a categorical child color mixture with contrast strongly favored and a 0.05 palette-wide deviation probability.
+- Length, height, horizontal alignment, vertical alignment, and individual gaps each have independent 0.05 wide-deviation flags. Their narrow deviations are small and their wide deviations remain noticeably larger.
+- This intentionally makes weak Gestalt adherence common enough to observe, rather than using a nearly deterministic prototype.
+
 For each relevant property of each non-top-level node, a small or negligible deviation should be likely and a large deviation unlikely. An example implementation is a narrow/wide noise mixture or a sampled deviation flag followed by a narrow or wide distribution around the nominal attribute. A simple normal distribution is acceptable for an initial prototype if it produces enough variation.
 
 Use nonzero baseline noise for continuous observed attributes where practical, so that alternative hierarchies need not reproduce an exact deterministic coordinate to have nonzero likelihood.

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>UI Grouping Survey</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <main id="instructions-screen" class="screen">
+      <section class="instructions-card">
+        <h1>Participant Instructions</h1>
+        <p id="instructions-text"></p>
+        <button id="agree-button" type="button">I agree and want to continue</button>
+      </section>
+    </main>
+
+    <main id="survey-screen" class="screen hidden" aria-live="polite">
+      <header class="survey-header">
+        <div id="progress-text">UI 1</div>
+        <div id="pair-progress-text">Question 1</div>
+      </header>
+      <section class="survey-layout">
+        <div class="canvas-shell">
+          <canvas id="ui-canvas" width="1920" height="1080"></canvas>
+        </div>
+        <aside class="question-panel">
+          <p id="question-text">Are these two elements in the same group?</p>
+          <div class="answer-buttons">
+            <button id="yes-button" type="button">Yes</button>
+            <button id="no-button" type="button">No</button>
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <main id="tree-transition-screen" class="screen hidden">
+      <section class="instructions-card transition-card">
+        <h1>Next UI</h1>
+        <p id="transition-text">The next UI is ready.</p>
+        <button id="continue-button" type="button">Continue</button>
+      </section>
+    </main>
+
+    <main id="complete-screen" class="screen hidden">
+      <section class="instructions-card">
+        <h1>Thank you</h1>
+        <p>Your responses have been submitted.</p>
+        <p id="complete-status"></p>
+      </section>
+    </main>
+    <script src="/static/survey.js"></script>
+  </body>
+</html>

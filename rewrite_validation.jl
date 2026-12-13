@@ -169,3 +169,101 @@ changes, distinct = run_parent_validation(trace_before)
 @assert length(distinct) > 1
 println("mh_structural_changes=", changes)
 println("distinct_structural_trees=", length(distinct))
+
+function validate_gestalt()
+    Random.seed!(9876)
+    spacing_values = Float64[]
+    small_spacing_count = 0
+    small_spacing_samples = 0
+    length_wide_count = 0
+    height_wide_count = 0
+    size_samples = 0
+    gap_wide_count = 0
+    gap_samples = 0
+    x_wide_count = 0
+    y_wide_count = 0
+    alignment_samples = 0
+    contrast_values = Float64[]
+
+for sample in 1:300
+    trace = nothing
+    roots = UINode[]
+    node_count = rand(12:20)
+    for attempt in 1:100
+        candidate = simulate(generate_ui, (DEFAULT_UI_CONFIG, node_count))
+        if candidate[:valid_tree] && isfinite(get_score(candidate))
+            trace = candidate
+            roots = get_retval(candidate)
+            break
+        end
+    end
+    trace === nothing && continue
+    choices = get_choices(trace)
+
+    nodes, parents = flat_nodes(roots)
+    for id in 1:node_count
+        if has_value(choices, (:spacing, id))
+            fraction = choices[(:spacing, id)]
+            @assert 0.005 <= fraction <= 0.10
+            push!(spacing_values, fraction)
+            small_spacing_samples += 1
+            choices[(:spacing_small, id)] && (small_spacing_count += 1)
+        end
+
+        if has_value(choices, (:length_deviation, id))
+            size_samples += 1
+            length_wide_count += choices[(:length_deviation, id)]
+        end
+        if has_value(choices, (:height_deviation, id))
+            height_wide_count += choices[(:height_deviation, id)]
+        end
+        if has_value(choices, (:gap_deviation, id))
+            gap_samples += 1
+            gap_wide_count += choices[(:gap_deviation, id)]
+        end
+        if has_value(choices, (:alignment_x_deviation, id))
+            alignment_samples += 1
+            x_wide_count += choices[(:alignment_x_deviation, id)]
+        end
+        if has_value(choices, (:alignment_y_deviation, id))
+            y_wide_count += choices[(:alignment_y_deviation, id)]
+        end
+
+        if has_value(choices, (:base_color, id)) &&
+            haskey(parents, id) &&
+            parents[id] != 0
+            parent = nodes[parents[id]]
+            base_index = choices[(:base_color, id)]
+            nominal = DEFAULT_GRAYSCALE_PALETTE[base_index]
+            push!(contrast_values, abs(parent.grayscale - nominal))
+        end
+    end
+end
+
+@assert !isempty(spacing_values)
+@assert minimum(spacing_values) >= 0.005
+@assert maximum(spacing_values) <= 0.10
+@assert 0.90 <= small_spacing_count / small_spacing_samples <= 1.00
+
+@assert size_samples > 0
+@assert 0.01 <= length_wide_count / size_samples <= 0.10
+@assert 0.01 <= height_wide_count / size_samples <= 0.10
+
+@assert gap_samples > 0
+@assert 0.01 <= gap_wide_count / gap_samples <= 0.10
+@assert alignment_samples > 0
+@assert 0.01 <= x_wide_count / alignment_samples <= 0.10
+@assert 0.01 <= y_wide_count / alignment_samples <= 0.10
+
+@assert !isempty(contrast_values)
+@assert sum(contrast_values) / length(contrast_values) > 100.0
+
+println(
+    "gestalt_validation",
+    " spacing_range=", round(minimum(spacing_values); digits=4),
+    "-", round(maximum(spacing_values); digits=4),
+    " small_spacing=", round(small_spacing_count / small_spacing_samples; digits=3),
+)
+end
+
+validate_gestalt()

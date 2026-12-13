@@ -16,6 +16,9 @@ struct UIConfig
     wide_position_noise::Float64
     color_deviation_probability::Float64
     wide_deviation_probability::Float64
+    minimum_spacing_fraction::Float64
+    small_spacing_probability::Float64
+    large_spacing_fraction::Float64
 end
 
 const DEFAULT_UI_CONFIG = UIConfig(
@@ -24,12 +27,15 @@ const DEFAULT_UI_CONFIG = UIConfig(
     DEFAULT_GRAYSCALE_PALETTE,
     0.05,
     0.75,
-    0.05,
-    0.30,
+    0.04,
+    0.20,
     3.0,
-    18.0,
-    0.15,
-    0.25,
+    12.0,
+    0.05,
+    0.05,
+    0.005,
+    0.95,
+    0.10,
 )
 
 struct UIAttributes
@@ -71,7 +77,7 @@ end
 
 function contrast_weights(parent_grayscale::Int, palette::NTuple{5,Int})
     weights = [
-        1.0 + 3.0 * abs(palette_value - parent_grayscale) / 255.0
+        1.0 + 6.0 * abs(palette_value - parent_grayscale) / 255.0
         for palette_value in palette
     ]
     return weights ./ sum(weights)
@@ -237,10 +243,25 @@ end
                 children = parent.children
                 isempty(children) && continue
 
-                spacing_fraction = exp(@trace(
-                    normal(log(0.03), 0.35),
-                    (:spacing, parent.id),
-                ))
+                small_spacing = @trace(
+                    bernoulli(config.small_spacing_probability),
+                    (:spacing_small, parent.id),
+                )
+                spacing_fraction = small_spacing ?
+                    @trace(
+                        uniform(
+                            config.minimum_spacing_fraction,
+                            (config.minimum_spacing_fraction + config.large_spacing_fraction) / 2,
+                        ),
+                        (:spacing, parent.id),
+                    ) :
+                    @trace(
+                        uniform(
+                            (config.minimum_spacing_fraction + config.large_spacing_fraction) / 2,
+                            config.large_spacing_fraction,
+                        ),
+                        (:spacing, parent.id),
+                    )
                 spacing = max(parent.attributes.length, parent.attributes.height) * spacing_fraction
 
                 base_index = @trace(
@@ -265,23 +286,62 @@ end
                     nominal_y = parent.attributes.center_y
 
                     for (index, child) in enumerate(children)
-                        nominal_x = start_x +
+                        base_nominal_x = start_x +
                             nominal_length * (index - 0.5) +
                             spacing * (index - 1)
-                        wide_size = @trace(
+                        wide_gap = @trace(
                             bernoulli(config.wide_deviation_probability),
-                            (:size_deviation, child.id),
+                            (:gap_deviation, child.id),
                         )
-                        size_noise = wide_size ? config.wide_size_noise : config.narrow_size_noise
-                        actual_length = exp(@trace(normal(log(nominal_length), size_noise), (:log_length, child.id)))
-                        actual_height = exp(@trace(normal(log(nominal_height), size_noise), (:log_height, child.id)))
-                        wide_alignment = @trace(
+                        gap_sigma = wide_gap ?
+                            0.08 * parent.attributes.length :
+                            0.015 * parent.attributes.length
+                        nominal_x = base_nominal_x + @trace(
+                            normal(0.0, gap_sigma),
+                            (:gap, child.id),
+                        )
+
+                        wide_length = @trace(
                             bernoulli(config.wide_deviation_probability),
-                            (:alignment_deviation, child.id),
+                            (:length_deviation, child.id),
                         )
-                        position_noise = wide_alignment ? config.wide_position_noise : config.narrow_position_noise
-                        actual_x = @trace(normal(nominal_x, position_noise), (:center_x, child.id))
-                        actual_y = @trace(normal(nominal_y, position_noise), (:center_y, child.id))
+                        length_noise = wide_length ?
+                            config.wide_size_noise :
+                            config.narrow_size_noise
+                        actual_length = exp(@trace(
+                            normal(log(nominal_length), length_noise),
+                            (:log_length, child.id),
+                        ))
+
+                        wide_height = @trace(
+                            bernoulli(config.wide_deviation_probability),
+                            (:height_deviation, child.id),
+                        )
+                        height_noise = wide_height ?
+                            config.wide_size_noise :
+                            config.narrow_size_noise
+                        actual_height = exp(@trace(
+                            normal(log(nominal_height), height_noise),
+                            (:log_height, child.id),
+                        ))
+
+                        wide_x = @trace(
+                            bernoulli(config.wide_deviation_probability),
+                            (:alignment_x_deviation, child.id),
+                        )
+                        x_noise = wide_x ?
+                            config.wide_position_noise :
+                            config.narrow_position_noise
+                        actual_x = @trace(normal(nominal_x, x_noise), (:center_x, child.id))
+
+                        wide_y = @trace(
+                            bernoulli(config.wide_deviation_probability),
+                            (:alignment_y_deviation, child.id),
+                        )
+                        y_noise = wide_y ?
+                            config.wide_position_noise :
+                            config.narrow_position_noise
+                        actual_y = @trace(normal(nominal_y, y_noise), (:center_y, child.id))
                         grayscale_weights = zeros(Float64, 256)
                         grayscale_weights[nominal_grayscale + 1] =
                             1.0 - config.color_deviation_probability
@@ -308,23 +368,62 @@ end
                     nominal_x = parent.attributes.center_x
 
                     for (index, child) in enumerate(children)
-                        nominal_y = start_y +
+                        base_nominal_y = start_y +
                             nominal_height * (index - 0.5) +
                             spacing * (index - 1)
-                        wide_size = @trace(
+                        wide_gap = @trace(
                             bernoulli(config.wide_deviation_probability),
-                            (:size_deviation, child.id),
+                            (:gap_deviation, child.id),
                         )
-                        size_noise = wide_size ? config.wide_size_noise : config.narrow_size_noise
-                        actual_length = exp(@trace(normal(log(nominal_length), size_noise), (:log_length, child.id)))
-                        actual_height = exp(@trace(normal(log(nominal_height), size_noise), (:log_height, child.id)))
-                        wide_alignment = @trace(
+                        gap_sigma = wide_gap ?
+                            0.08 * parent.attributes.height :
+                            0.015 * parent.attributes.height
+                        nominal_y = base_nominal_y + @trace(
+                            normal(0.0, gap_sigma),
+                            (:gap, child.id),
+                        )
+
+                        wide_length = @trace(
                             bernoulli(config.wide_deviation_probability),
-                            (:alignment_deviation, child.id),
+                            (:length_deviation, child.id),
                         )
-                        position_noise = wide_alignment ? config.wide_position_noise : config.narrow_position_noise
-                        actual_x = @trace(normal(nominal_x, position_noise), (:center_x, child.id))
-                        actual_y = @trace(normal(nominal_y, position_noise), (:center_y, child.id))
+                        length_noise = wide_length ?
+                            config.wide_size_noise :
+                            config.narrow_size_noise
+                        actual_length = exp(@trace(
+                            normal(log(nominal_length), length_noise),
+                            (:log_length, child.id),
+                        ))
+
+                        wide_height = @trace(
+                            bernoulli(config.wide_deviation_probability),
+                            (:height_deviation, child.id),
+                        )
+                        height_noise = wide_height ?
+                            config.wide_size_noise :
+                            config.narrow_size_noise
+                        actual_height = exp(@trace(
+                            normal(log(nominal_height), height_noise),
+                            (:log_height, child.id),
+                        ))
+
+                        wide_x = @trace(
+                            bernoulli(config.wide_deviation_probability),
+                            (:alignment_x_deviation, child.id),
+                        )
+                        x_noise = wide_x ?
+                            config.wide_position_noise :
+                            config.narrow_position_noise
+                        actual_x = @trace(normal(nominal_x, x_noise), (:center_x, child.id))
+
+                        wide_y = @trace(
+                            bernoulli(config.wide_deviation_probability),
+                            (:alignment_y_deviation, child.id),
+                        )
+                        y_noise = wide_y ?
+                            config.wide_position_noise :
+                            config.narrow_position_noise
+                        actual_y = @trace(normal(nominal_y, y_noise), (:center_y, child.id))
                         grayscale_weights = zeros(Float64, 256)
                         grayscale_weights[nominal_grayscale + 1] =
                             1.0 - config.color_deviation_probability

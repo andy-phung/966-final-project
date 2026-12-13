@@ -149,6 +149,9 @@ config = UIConfig(
     DEFAULT_UI_CONFIG.wide_position_noise,
     DEFAULT_UI_CONFIG.color_deviation_probability,
     DEFAULT_UI_CONFIG.wide_deviation_probability,
+    DEFAULT_UI_CONFIG.minimum_spacing_fraction,
+    DEFAULT_UI_CONFIG.small_spacing_probability,
+    DEFAULT_UI_CONFIG.large_spacing_fraction,
 )
 
 stopping_mode in (:posterior, :delta, :fixed) ||

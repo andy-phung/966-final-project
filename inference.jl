@@ -205,10 +205,14 @@ function infer_ui(
             for id in 1:node_count
                 for address in (
                     (:spacing, id),
+                    (:spacing_small, id),
+                    (:gap, id),
+                    (:gap_deviation, id),
                     (:base_color, id),
-                    (:size_deviation, id),
-                    (:alignment_deviation, id),
-                    (:color_deviation, id),
+                    (:length_deviation, id),
+                    (:height_deviation, id),
+                    (:alignment_x_deviation, id),
+                    (:alignment_y_deviation, id),
                 )
                     has_value(choices, address) && push!(addresses, address)
                 end
