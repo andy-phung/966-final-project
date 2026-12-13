@@ -17,21 +17,20 @@ jobs:
     steps:
       - name: Install SSH key
         run: |
-          set -eu
-          test -n "$DROPLET_HOST" || (echo "Missing DROPLET_HOST secret" && exit 1)
-          test -n "$DROPLET_SSH_KEY" || (echo "Missing DROPLET_SSH_KEY secret" && exit 1)
-          test -n "$DROPLET_USER" || (echo "Missing DROPLET_USER secret" && exit 1)
-          test -n "$DROPLET_REPO_PATH" || (echo "Missing DROPLET_REPO_PATH secret" && exit 1)
+          set -u
+          if [ -z "${DROPLET_HOST:-}" ]; then echo "Missing DROPLET_HOST secret"; exit 1; fi
+          if [ -z "${DROPLET_SSH_KEY:-}" ]; then echo "Missing DROPLET_SSH_KEY secret"; exit 1; fi
+          if [ -z "${DROPLET_USER:-}" ]; then echo "Missing DROPLET_USER secret"; exit 1; fi
+          if [ -z "${DROPLET_REPO_PATH:-}" ]; then echo "Missing DROPLET_REPO_PATH secret"; exit 1; fi
 
           mkdir -p ~/.ssh
           printf '%s\n' "$DROPLET_SSH_KEY" > ~/.ssh/droplet_key
           chmod 600 ~/.ssh/droplet_key
-          ssh-keygen -y -f ~/.ssh/droplet_key >/dev/null
 
           if [ -z "$DROPLET_SSH_PORT" ]; then
             export DROPLET_SSH_PORT=22
           fi
-          ssh-keyscan -H -p "$DROPLET_SSH_PORT" "$DROPLET_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          ssh-keyscan -H -p "$DROPLET_SSH_PORT" "$DROPLET_HOST" >> ~/.ssh/known_hosts 2>/dev/null || true
         env:
           DROPLET_SSH_KEY: ${{ secrets.DROPLET_SSH_KEY }}
 
@@ -42,6 +41,7 @@ jobs:
             export DROPLET_SSH_PORT=22
           fi
           ssh -i ~/.ssh/droplet_key \
+            -o StrictHostKeyChecking=accept-new \
             -p "$DROPLET_SSH_PORT" \
             "$DROPLET_USER@$DROPLET_HOST" \
             "cd $DROPLET_REPO_PATH &&
