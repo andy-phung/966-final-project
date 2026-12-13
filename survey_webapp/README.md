@@ -96,5 +96,15 @@ Build and deploy the `survey_webapp` directory as a Docker service. Set:
 Mount a persistent volume at `/data`. The Dockerfile already reads
 `SURVEY_DATA_DIR` and exposes port 8080.
 
+For GitHub Actions deployment, add these repository secrets:
+
+- `DROPLET_HOST`: the Droplet public IPv4 address
+- `DROPLET_USER`: normally `root`
+- `DROPLET_SSH_PORT`: usually `22`
+- `DROPLET_REPO_PATH`: the absolute repository path, for example `/opt/966_final`
+- `DROPLET_SSH_KEY`: the full contents of the private SSH key
+
+The workflow is at `.github/workflows/deploy.yml`.
+
 For repeated server restarts, verify that `/data/responses/responses.jsonl`
 remains on the mounted volume.
