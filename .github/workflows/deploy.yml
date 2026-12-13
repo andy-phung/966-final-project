@@ -1,0 +1,36 @@
+name: Deploy survey to Droplet
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Install SSH key
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.DROPLET_SSH_KEY }}" > ~/.ssh/droplet_key
+          chmod 600 ~/.ssh/droplet_key
+          ssh-keyscan -H "${{ secrets.DROPLET_HOST }}" >> ~/.ssh/known_hosts
+
+      - name: Deploy
+        run: |
+          ssh -i ~/.ssh/droplet_key \
+            -p "${{ secrets.DROPLET_SSH_PORT }}" \
+            "${{ secrets.DROPLET_USER }}@${{ secrets.DROPLET_HOST }}" \
+            "cd /opt/YOUR_REPOSITORY &&
+             git pull --ff-only &&
+             docker build -t survey-app ./survey_webapp &&
+             docker stop survey-app &&
+             docker rm survey-app &&
+             docker run -d \
+               --name survey-app \
+               --restart unless-stopped \
+               -p 80:8080 \
+               -e SURVEY_DATA_DIR=/data/responses \
+               -v /mnt/survey-responses:/data/responses \
+               survey-app"
