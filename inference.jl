@@ -207,12 +207,7 @@ function infer_ui(
                     (:spacing, id),
                     (:spacing_small, id),
                     (:gap, id),
-                    (:gap_deviation, id),
                     (:base_color, id),
-                    (:length_deviation, id),
-                    (:height_deviation, id),
-                    (:alignment_x_deviation, id),
-                    (:alignment_y_deviation, id),
                 )
                     has_value(choices, address) && push!(addresses, address)
                 end

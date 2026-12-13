@@ -1,5 +1,6 @@
 using Gen
 
+# Fixed screen and model defaults.
 const DEFAULT_CANVAS_LENGTH = 1920
 const DEFAULT_CANVAS_HEIGHT = 1080
 const DEFAULT_GRAYSCALE_PALETTE = (0, 64, 128, 192, 255)
@@ -10,28 +11,25 @@ struct UIConfig
     palette::NTuple{5,Int}
     margin_fraction::Float64
     cross_axis_fraction::Float64
-    narrow_size_noise::Float64
-    wide_size_noise::Float64
-    narrow_position_noise::Float64
-    wide_position_noise::Float64
+    size_noise::Float64
+    position_noise::Float64
+    gap_noise_fraction::Float64
     color_deviation_probability::Float64
-    wide_deviation_probability::Float64
     minimum_spacing_fraction::Float64
     small_spacing_probability::Float64
     large_spacing_fraction::Float64
 end
 
+# Configurable geometry, spacing, noise, and deviation probabilities.
 const DEFAULT_UI_CONFIG = UIConfig(
     DEFAULT_CANVAS_LENGTH,
     DEFAULT_CANVAS_HEIGHT,
     DEFAULT_GRAYSCALE_PALETTE,
     0.05,
     0.75,
-    0.04,
-    0.20,
-    3.0,
-    12.0,
-    0.05,
+    0.0479,
+    3.49,
+    0.0181,
     0.05,
     0.005,
     0.95,
@@ -46,6 +44,7 @@ struct UIAttributes
     grayscale::Int
 end
 
+# Each non-root rectangle is a node with exactly one parent and child links.
 mutable struct UINode
     id::Int
     parent_id::Int
@@ -60,6 +59,7 @@ struct Region
     height::Float64
 end
 
+# Split one existing rectangular region vertically or horizontally.
 function split_region(region::Region, orientation::Int, fraction::Float64)
     if orientation == 1
         first_length = region.length * fraction
@@ -83,6 +83,7 @@ function contrast_weights(parent_grayscale::Int, palette::NTuple{5,Int})
     return weights ./ sum(weights)
 end
 
+# Reject invalid parent maps with cycles, invalid roots, or depth greater than three.
 function tree_is_valid(parent_ids::Dict{Int,Int}, node_count::Int)
     root_count = 0
     for id in 1:node_count
@@ -109,14 +110,17 @@ function tree_is_valid(parent_ids::Dict{Int,Int}, node_count::Int)
 end
 
 @gen function generate_ui(config::UIConfig=DEFAULT_UI_CONFIG, node_count=nothing)
+    # Forward generation samples a total node count; inference fixes this count as an argument.
     if node_count === nothing
         N = @trace(uniform_discrete(12, 20), :N)
     else
         N = Int(node_count)
     end
 
+    # Choose the latent number of top-level containers.
     N_top = @trace(uniform_discrete(2, 3), :N_top)
 
+    # Random order keys determine which IDs become roots and provide sibling-safe sampling.
     order_keys = Dict{Int,Float64}()
     for id in 1:N
         order_keys[id] = @trace(normal(0.0, 1.0), (:order_key, id))
@@ -164,6 +168,7 @@ end
     valid = tree_is_valid(parent_ids, N)
     @trace(bernoulli(valid ? 1.0 : 0.0), :valid_tree)
 
+    # Build the node tree only for a valid parent map.
     if valid
         roots = UINode[]
         all_nodes = Dict{Int,UINode}()
@@ -177,6 +182,7 @@ end
                 UINode[],
             )
         end
+        # Compute depth once from the parent map and attach all nodes to their parents.
         for id in 1:N
             depth = 1
             current = id
@@ -198,6 +204,7 @@ end
         end
         sort!(roots; by=root -> root.id)
 
+        # Subdivide the 16:9 canvas into exactly N_top rectangular top-level regions.
         regions = [Region(0.0, 0.0, Float64(config.canvas_length), Float64(config.canvas_height))]
         for split_index in 1:2
             if split_index < length(roots)
@@ -217,6 +224,7 @@ end
             end
         end
 
+        # Assign top-level center, dimensions, and white grayscale around nominal subdivisions.
         for (index, root) in enumerate(roots)
             region = regions[index]
             nominal_x = region.x + region.length / 2
@@ -237,12 +245,14 @@ end
             )
         end
 
+        # Process children parent by parent, in depth order.
         for depth in 1:2
             for parent in sort(collect(values(all_nodes)); by=node -> node.id)
                 depths[parent.id] == depth || continue
                 children = parent.children
                 isempty(children) && continue
 
+                # Proximity: one shared spacing choice for this sibling group.
                 small_spacing = @trace(
                     bernoulli(config.small_spacing_probability),
                     (:spacing_small, parent.id),
@@ -264,17 +274,20 @@ end
                     )
                 spacing = max(parent.attributes.length, parent.attributes.height) * spacing_fraction
 
+                # Figure/ground: bias a shared nominal child color toward contrast.
                 base_index = @trace(
                     categorical(contrast_weights(parent.attributes.grayscale, config.palette)),
                     (:base_color, parent.id),
                 )
                 nominal_grayscale = config.palette[base_index]
 
+                # Arrangement follows the parent's longer dimension.
                 horizontal = parent.attributes.length >= parent.attributes.height
                 k = length(children)
                 sort!(children; by=child -> child.id)
 
                 if horizontal
+                    # Arrange children in a horizontal row using parent-relative nominal positions.
                     available = parent.attributes.length -
                         2 * parent.attributes.length * config.margin_fraction -
                         spacing * (k - 1)
@@ -286,62 +299,27 @@ end
                     nominal_y = parent.attributes.center_y
 
                     for (index, child) in enumerate(children)
+                        # Alignment/similarity: add individual gap, size, position, and color variation.
                         base_nominal_x = start_x +
                             nominal_length * (index - 0.5) +
                             spacing * (index - 1)
-                        wide_gap = @trace(
-                            bernoulli(config.wide_deviation_probability),
-                            (:gap_deviation, child.id),
-                        )
-                        gap_sigma = wide_gap ?
-                            0.08 * parent.attributes.length :
-                            0.015 * parent.attributes.length
                         nominal_x = base_nominal_x + @trace(
-                            normal(0.0, gap_sigma),
+                            normal(0.0, config.gap_noise_fraction * parent.attributes.length),
                             (:gap, child.id),
                         )
 
-                        wide_length = @trace(
-                            bernoulli(config.wide_deviation_probability),
-                            (:length_deviation, child.id),
-                        )
-                        length_noise = wide_length ?
-                            config.wide_size_noise :
-                            config.narrow_size_noise
                         actual_length = exp(@trace(
-                            normal(log(nominal_length), length_noise),
+                            normal(log(nominal_length), config.size_noise),
                             (:log_length, child.id),
                         ))
 
-                        wide_height = @trace(
-                            bernoulli(config.wide_deviation_probability),
-                            (:height_deviation, child.id),
-                        )
-                        height_noise = wide_height ?
-                            config.wide_size_noise :
-                            config.narrow_size_noise
                         actual_height = exp(@trace(
-                            normal(log(nominal_height), height_noise),
+                            normal(log(nominal_height), config.size_noise),
                             (:log_height, child.id),
                         ))
 
-                        wide_x = @trace(
-                            bernoulli(config.wide_deviation_probability),
-                            (:alignment_x_deviation, child.id),
-                        )
-                        x_noise = wide_x ?
-                            config.wide_position_noise :
-                            config.narrow_position_noise
-                        actual_x = @trace(normal(nominal_x, x_noise), (:center_x, child.id))
-
-                        wide_y = @trace(
-                            bernoulli(config.wide_deviation_probability),
-                            (:alignment_y_deviation, child.id),
-                        )
-                        y_noise = wide_y ?
-                            config.wide_position_noise :
-                            config.narrow_position_noise
-                        actual_y = @trace(normal(nominal_y, y_noise), (:center_y, child.id))
+                        actual_x = @trace(normal(nominal_x, config.position_noise), (:center_x, child.id))
+                        actual_y = @trace(normal(nominal_y, config.position_noise), (:center_y, child.id))
                         grayscale_weights = zeros(Float64, 256)
                         grayscale_weights[nominal_grayscale + 1] =
                             1.0 - config.color_deviation_probability
@@ -357,6 +335,7 @@ end
                         )
                     end
                 else
+                    # Arrange children in a vertical column using parent-relative nominal positions.
                     available = parent.attributes.height -
                         2 * parent.attributes.height * config.margin_fraction -
                         spacing * (k - 1)
@@ -371,59 +350,23 @@ end
                         base_nominal_y = start_y +
                             nominal_height * (index - 0.5) +
                             spacing * (index - 1)
-                        wide_gap = @trace(
-                            bernoulli(config.wide_deviation_probability),
-                            (:gap_deviation, child.id),
-                        )
-                        gap_sigma = wide_gap ?
-                            0.08 * parent.attributes.height :
-                            0.015 * parent.attributes.height
                         nominal_y = base_nominal_y + @trace(
-                            normal(0.0, gap_sigma),
+                            normal(0.0, config.gap_noise_fraction * parent.attributes.height),
                             (:gap, child.id),
                         )
 
-                        wide_length = @trace(
-                            bernoulli(config.wide_deviation_probability),
-                            (:length_deviation, child.id),
-                        )
-                        length_noise = wide_length ?
-                            config.wide_size_noise :
-                            config.narrow_size_noise
                         actual_length = exp(@trace(
-                            normal(log(nominal_length), length_noise),
+                            normal(log(nominal_length), config.size_noise),
                             (:log_length, child.id),
                         ))
 
-                        wide_height = @trace(
-                            bernoulli(config.wide_deviation_probability),
-                            (:height_deviation, child.id),
-                        )
-                        height_noise = wide_height ?
-                            config.wide_size_noise :
-                            config.narrow_size_noise
                         actual_height = exp(@trace(
-                            normal(log(nominal_height), height_noise),
+                            normal(log(nominal_height), config.size_noise),
                             (:log_height, child.id),
                         ))
 
-                        wide_x = @trace(
-                            bernoulli(config.wide_deviation_probability),
-                            (:alignment_x_deviation, child.id),
-                        )
-                        x_noise = wide_x ?
-                            config.wide_position_noise :
-                            config.narrow_position_noise
-                        actual_x = @trace(normal(nominal_x, x_noise), (:center_x, child.id))
-
-                        wide_y = @trace(
-                            bernoulli(config.wide_deviation_probability),
-                            (:alignment_y_deviation, child.id),
-                        )
-                        y_noise = wide_y ?
-                            config.wide_position_noise :
-                            config.narrow_position_noise
-                        actual_y = @trace(normal(nominal_y, y_noise), (:center_y, child.id))
+                        actual_x = @trace(normal(nominal_x, config.position_noise), (:center_x, child.id))
+                        actual_y = @trace(normal(nominal_y, config.position_noise), (:center_y, child.id))
                         grayscale_weights = zeros(Float64, 256)
                         grayscale_weights[nominal_grayscale + 1] =
                             1.0 - config.color_deviation_probability

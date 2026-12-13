@@ -36,8 +36,7 @@ function ensureTransitionScreen() {
     const card = document.createElement("section");
     card.className = "instructions-card transition-card";
     card.innerHTML =
-      "<h1>Next UI</h1>" +
-      "<p id=\"transition-text\">The next UI is ready.</p>" +
+      "<p id=\"transition-text\">Click to continue to the next UI!</p>" +
       "<button id=\"continue-button\" type=\"button\">Continue</button>";
     treeTransitionScreen.appendChild(card);
     document.body.appendChild(treeTransitionScreen);
@@ -203,11 +202,6 @@ function showNextPair() {
       surveyScreen.classList.add("hidden");
       if (ensureTransitionScreen()) {
         treeTransitionScreen.classList.remove("hidden");
-        const transitionText = treeTransitionScreen.querySelector("#transition-text");
-        if (transitionText) {
-          transitionText.textContent =
-            `Please continue to UI ${uiIndex + 1} of ${uiQueue.length}.`;
-        }
         pendingNextUi = true;
         continueButton.disabled = false;
       } else {

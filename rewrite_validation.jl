@@ -2,6 +2,14 @@ include("model.jl")
 include("inference.jl")
 using Random
 
+const DELETED_DEVIATION_ADDRESSES = (
+    :length_deviation,
+    :height_deviation,
+    :alignment_x_deviation,
+    :alignment_y_deviation,
+    :gap_deviation,
+)
+
 function flat_nodes(roots)
     nodes = Dict{Int,UIAttributes}()
     parent_ids = Dict{Int,Int}()
@@ -157,6 +165,12 @@ function run_parent_validation(start_trace)
             local_changes += 1
         end
         choices = get_choices(trace)
+
+        for address_name in DELETED_DEVIATION_ADDRESSES
+            for id in 1:validation_node_count
+                @assert !has_value(choices, (address_name, id))
+            end
+        end
         for address in keys(before_keys)
             @assert choices[address] == before_keys[address]
         end
@@ -175,14 +189,6 @@ function validate_gestalt()
     spacing_values = Float64[]
     small_spacing_count = 0
     small_spacing_samples = 0
-    length_wide_count = 0
-    height_wide_count = 0
-    size_samples = 0
-    gap_wide_count = 0
-    gap_samples = 0
-    x_wide_count = 0
-    y_wide_count = 0
-    alignment_samples = 0
     contrast_values = Float64[]
 
 for sample in 1:300
@@ -210,24 +216,6 @@ for sample in 1:300
             choices[(:spacing_small, id)] && (small_spacing_count += 1)
         end
 
-        if has_value(choices, (:length_deviation, id))
-            size_samples += 1
-            length_wide_count += choices[(:length_deviation, id)]
-        end
-        if has_value(choices, (:height_deviation, id))
-            height_wide_count += choices[(:height_deviation, id)]
-        end
-        if has_value(choices, (:gap_deviation, id))
-            gap_samples += 1
-            gap_wide_count += choices[(:gap_deviation, id)]
-        end
-        if has_value(choices, (:alignment_x_deviation, id))
-            alignment_samples += 1
-            x_wide_count += choices[(:alignment_x_deviation, id)]
-        end
-        if has_value(choices, (:alignment_y_deviation, id))
-            y_wide_count += choices[(:alignment_y_deviation, id)]
-        end
 
         if has_value(choices, (:base_color, id)) &&
             haskey(parents, id) &&
@@ -244,16 +232,6 @@ end
 @assert minimum(spacing_values) >= 0.005
 @assert maximum(spacing_values) <= 0.10
 @assert 0.90 <= small_spacing_count / small_spacing_samples <= 1.00
-
-@assert size_samples > 0
-@assert 0.01 <= length_wide_count / size_samples <= 0.10
-@assert 0.01 <= height_wide_count / size_samples <= 0.10
-
-@assert gap_samples > 0
-@assert 0.01 <= gap_wide_count / gap_samples <= 0.10
-@assert alignment_samples > 0
-@assert 0.01 <= x_wide_count / alignment_samples <= 0.10
-@assert 0.01 <= y_wide_count / alignment_samples <= 0.10
 
 @assert !isempty(contrast_values)
 @assert sum(contrast_values) / length(contrast_values) > 100.0

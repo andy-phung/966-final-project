@@ -14,6 +14,8 @@ RESPONSE_LOG = DATA_DIR / "responses.jsonl"
 WRITE_LOCK = Lock()
 
 app = Flask(__name__, template_folder="templates", static_folder="static")
+app.config["TEMPLATES_AUTO_RELOAD"] = True
+app.jinja_env.auto_reload = True
 
 
 @app.after_request

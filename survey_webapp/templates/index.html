@@ -9,15 +9,19 @@
   <body>
     <main id="instructions-screen" class="screen">
       <section class="instructions-card">
-        <h1>Participant Instructions</h1>
-        <p id="instructions-text"></p>
-        <button id="agree-button" type="button">I agree and want to continue</button>
+        <h3>Instructions</h3>
+        <p id="instructions-text">On the following screens, you will see randomly generated “user interfaces” made of rectangles nested inside each other. Two of them will be outlined in blue, and you’ll be asked whether they’re part of the same group, meaning they have the same immediate parent rectangle. <br> 
+Please try to respond as quickly as possible to each question! There are eight UIs, and 10 unique questions for each of them. <br>
+Thank you!!
+</p>
+        <button id="agree-button" type="button">Got it!</button>
       </section>
     </main>
 
     <main id="survey-screen" class="screen hidden" aria-live="polite">
       <header class="survey-header">
         <div id="progress-text">UI 1</div>
+        <div id="spacer">, </div>
         <div id="pair-progress-text">Question 1</div>
       </header>
       <section class="survey-layout">
@@ -36,8 +40,7 @@
 
     <main id="tree-transition-screen" class="screen hidden">
       <section class="instructions-card transition-card">
-        <h1>Next UI</h1>
-        <p id="transition-text">The next UI is ready.</p>
+        <p id="transition-text">Click to continue to the next UI!</p>
         <button id="continue-button" type="button">Continue</button>
       </section>
     </main>

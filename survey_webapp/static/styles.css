@@ -39,7 +39,8 @@ body {
   padding: 36px;
   border-radius: 12px;
   background: white;
-  box-shadow: 0 10px 30px rgb(0 0 0 / 12%);
+  border-color: #303030;
+  border-width: 2px;
 }
 
 #instructions-text {
@@ -59,7 +60,7 @@ body {
 
 .instructions-card button {
   width: 100%;
-  background: #2463eb;
+  background: #3d6cd9;
   color: white;
 }
 
@@ -67,11 +68,15 @@ body {
   text-align: center;
 }
 
+#spacer {
+  margin-right: 5px;
+}
+
 .survey-header {
   height: 56px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   padding: 0 24px;
   background: #171717;
   color: white;
