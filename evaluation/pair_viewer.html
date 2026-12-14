@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Layout Pair Viewer</title>
+    <link rel="stylesheet" href="./pair_viewer.css" />
+  </head>
+  <body>
+    <main class="viewer">
+      <header class="controls">
+        <label for="layout-select">
+          Layout
+          <select id="layout-select"></select>
+        </label>
+        <label for="pair-select">
+          Pair
+          <select id="pair-select"></select>
+        </label>
+      </header>
+
+      <section class="canvas-panel" aria-label="Layout visualization">
+        <canvas id="layout-canvas" width="1920" height="1080"></canvas>
+      </section>
+    </main>
+
+    <script src="./pair_viewer.js"></script>
+  </body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "canvas": {"length": 1920, "height": 1080},
+  "nodes": [
+    {"id":4,"parent_id":0,"center_x":435.572,"center_y":531.726,"length":884.452,"height":1054.849,"grayscale":255},
+    {"id":2,"parent_id":4,"center_x":437.161,"center_y":104.918,"length":695.854,"height":144.225,"grayscale":128},
+    {"id":6,"parent_id":4,"center_x":439.064,"center_y":267.265,"length":673.966,"height":135.573,"grayscale":128},
+    {"id":11,"parent_id":6,"center_x":433.229,"center_y":271.29,"length":592.959,"height":96.328,"grayscale":64},
+    {"id":8,"parent_id":4,"center_x":433.378,"center_y":447.714,"length":643.969,"height":133.953,"grayscale":128},
+    {"id":5,"parent_id":8,"center_x":453.305,"center_y":449.158,"length":592.345,"height":95.83,"grayscale":192},
+    {"id":9,"parent_id":4,"center_x":432.181,"center_y":590.125,"length":666.069,"height":140.168,"grayscale":128},
+    {"id":14,"parent_id":4,"center_x":439.127,"center_y":783.898,"length":726.113,"height":146.821,"grayscale":128},
+    {"id":15,"parent_id":4,"center_x":435.97,"center_y":940.551,"length":730.797,"height":147.968,"grayscale":128},
+    {"id":3,"parent_id":15,"center_x":425.012,"center_y":942.495,"length":727.445,"height":109.067,"grayscale":0},
+    {"id":10,"parent_id":0,"center_x":1380.982,"center_y":372.02,"length":1039.493,"height":736.467,"grayscale":255},
+    {"id":7,"parent_id":10,"center_x":1406.992,"center_y":371.377,"length":932.644,"height":611.934,"grayscale":64},
+    {"id":1,"parent_id":7,"center_x":1200.225,"center_y":373.6,"length":414.963,"height":463.236,"grayscale":192},
+    {"id":12,"parent_id":7,"center_x":1623.507,"center_y":368.535,"length":433.324,"height":461.549,"grayscale":192},
+    {"id":13,"parent_id":0,"center_x":1384.194,"center_y":903.108,"length":1095.416,"height":334.419,"grayscale":255}
+  ]
+}

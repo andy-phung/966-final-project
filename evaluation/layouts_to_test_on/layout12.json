@@ -1,0 +1,23 @@
+{
+  "canvas": {"length": 1920, "height": 1080},
+  "nodes": [
+    {"id":10,"parent_id":0,"center_x":566.054,"center_y":269.499,"length":1119.812,"height":545.704,"grayscale":255},
+    {"id":9,"parent_id":10,"center_x":287.712,"center_y":267.414,"length":450.122,"height":374.24,"grayscale":0},
+    {"id":1,"parent_id":9,"center_x":194.892,"center_y":270.801,"length":203.975,"height":273.424,"grayscale":255},
+    {"id":5,"parent_id":9,"center_x":399.492,"center_y":270.217,"length":217.718,"height":256.966,"grayscale":255},
+    {"id":16,"parent_id":10,"center_x":847.119,"center_y":264.239,"length":472.12,"height":372.924,"grayscale":0},
+    {"id":3,"parent_id":16,"center_x":852.436,"center_y":264.433,"length":440.447,"height":266.845,"grayscale":255},
+    {"id":13,"parent_id":0,"center_x":570.473,"center_y":804.97,"length":1237.742,"height":580.706,"grayscale":255},
+    {"id":4,"parent_id":13,"center_x":66.178,"center_y":801.864,"length":141.737,"height":427.149,"grayscale":192},
+    {"id":6,"parent_id":13,"center_x":327.176,"center_y":802.708,"length":133.509,"height":435.02,"grayscale":192},
+    {"id":2,"parent_id":6,"center_x":322.491,"center_y":699.085,"length":98.077,"height":181.039,"grayscale":128},
+    {"id":17,"parent_id":6,"center_x":325.27,"center_y":908.159,"length":96.252,"height":200.584,"grayscale":128},
+    {"id":7,"parent_id":13,"center_x":570.082,"center_y":814.516,"length":153.371,"height":453.905,"grayscale":192},
+    {"id":8,"parent_id":7,"center_x":568.791,"center_y":659.227,"length":114.049,"height":123.258,"grayscale":0},
+    {"id":12,"parent_id":7,"center_x":561.759,"center_y":812.607,"length":116.347,"height":143.24,"grayscale":0},
+    {"id":15,"parent_id":7,"center_x":568.594,"center_y":950.551,"length":109.972,"height":117.004,"grayscale":0},
+    {"id":11,"parent_id":13,"center_x":814.943,"center_y":801.096,"length":141.23,"height":453.433,"grayscale":192},
+    {"id":14,"parent_id":13,"center_x":1095.642,"center_y":805.527,"length":136.319,"height":425.504,"grayscale":192},
+    {"id":18,"parent_id":0,"center_x":1526.676,"center_y":534.759,"length":764.935,"height":1192.145,"grayscale":255}
+  ]
+}

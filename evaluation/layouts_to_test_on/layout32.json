@@ -1,0 +1,22 @@
+{
+  "canvas": {"length": 1920, "height": 1080},
+  "nodes": [
+    {"id":9,"parent_id":0,"center_x":518.619,"center_y":541.1,"length":1106.559,"height":974.228,"grayscale":255},
+    {"id":2,"parent_id":9,"center_x":173.452,"center_y":542.029,"length":298.083,"height":711.706,"grayscale":255},
+    {"id":7,"parent_id":2,"center_x":173.052,"center_y":385.265,"length":206.71,"height":298.318,"grayscale":64},
+    {"id":14,"parent_id":2,"center_x":173.105,"center_y":725.387,"length":229.677,"height":313.367,"grayscale":64},
+    {"id":8,"parent_id":9,"center_x":541.118,"center_y":537.975,"length":308.735,"height":762.024,"grayscale":255},
+    {"id":10,"parent_id":8,"center_x":541.812,"center_y":561.469,"length":242.74,"height":694.023,"grayscale":128},
+    {"id":16,"parent_id":9,"center_x":876.639,"center_y":538.21,"length":333.458,"height":659.984,"grayscale":255},
+    {"id":6,"parent_id":16,"center_x":876.455,"center_y":526.323,"length":264.51,"height":603.449,"grayscale":64},
+    {"id":17,"parent_id":0,"center_x":1472.647,"center_y":551.342,"length":955.304,"height":1098.098,"grayscale":255},
+    {"id":3,"parent_id":17,"center_x":1470.594,"center_y":225.14,"length":699.765,"height":330.401,"grayscale":128},
+    {"id":12,"parent_id":17,"center_x":1474.687,"center_y":561.88,"length":720.291,"height":321.247,"grayscale":128},
+    {"id":11,"parent_id":12,"center_x":1460.386,"center_y":557.135,"length":605.126,"height":232.393,"grayscale":255},
+    {"id":13,"parent_id":17,"center_x":1477.328,"center_y":898.108,"length":749.805,"height":315.886,"grayscale":128},
+    {"id":1,"parent_id":13,"center_x":1199.561,"center_y":898.196,"length":149.267,"height":249.377,"grayscale":128},
+    {"id":4,"parent_id":13,"center_x":1404.459,"center_y":898.51,"length":158.023,"height":253.035,"grayscale":128},
+    {"id":5,"parent_id":13,"center_x":1550.796,"center_y":905.369,"length":134.009,"height":233.826,"grayscale":128},
+    {"id":15,"parent_id":13,"center_x":1745.835,"center_y":895.241,"length":150.647,"height":228.816,"grayscale":128}
+  ]
+}

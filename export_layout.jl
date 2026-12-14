@@ -1,5 +1,9 @@
 include("model.jl")
 using JSON3
+using Random
+
+const export_seed = length(ARGS) >= 2 ? parse(Int, ARGS[2]) : nothing
+export_seed === nothing || Random.seed!(export_seed)
 
 const output_path = length(ARGS) >= 1 ? ARGS[1] : joinpath("p5", "layout.json")
 
