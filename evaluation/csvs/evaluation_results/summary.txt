@@ -1,0 +1,20 @@
+Participants: 6
+1. Model accuracy, 40 UIs (400 pairs): 65.00%
+   Equal-weight mean of 40 per-UI accuracies: 65.00%
+2. Human accuracy, 8 UIs (480 responses): 74.79%
+   Model accuracy, same 80 pairs: 57.50%
+3. Pooled answer Pearson r, 80 pairs (additional): 0.1348
+4. Response time vs MCMC iterations Pearson r, 8 UIs: -0.2851
+
+Per-UI results:
+UI | Human accuracy | Model accuracy | Answer Pearson r | Mean RT (ms) | MCMC iterations
+layout1.json | 75.00% | 60.00% | 0.1345 | 2429.9 | 1867
+layout2.json | 76.67% | 60.00% | 0.2417 | 3101.8 | 700
+layout3.json | 66.67% | 50.00% | 0.0638 | 2050.0 | 1244
+layout4.json | 86.67% | 70.00% | 0.4502 | 2666.8 | 920
+layout5.json | 66.67% | 70.00% | 0.3750 | 3128.4 | 960
+layout6.json | 73.33% | 40.00% | 0.0269 | 4960.0 | 700
+layout7.json | 80.00% | 50.00% | undefined | 2044.7 | 700
+layout8.json | 73.33% | 60.00% | 0.1280 | 2071.6 | 700
+
+Undefined correlations indicate a constant input (not zero correlation).

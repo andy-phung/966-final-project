@@ -1,0 +1,5 @@
+rank,tree_file,id_1,id_2,ground_truth,model_answer,error_rate,accuracy
+1,layout1.json,2,10,1,0,1,0
+1,layout1.json,2,14,1,0,1,0
+1,layout1.json,6,14,1,0,1,0
+1,layout1.json,10,14,1,0,1,0

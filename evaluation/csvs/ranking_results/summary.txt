@@ -1,0 +1,41 @@
+Human scope: 8 UIs, 80 questions, 6 participants
+Model scope: all (40 UIs, 400 questions)
+CSV error_rate and accuracy are fractions (0–1). Ties share a rank.
+Model timing is MCMC iteration count, not wall-clock duration.
+
+Human: questions with highest error rates
+Showing 4 of 80 entries:
+   1. layout3.json (IDs 6, 11): 66.67% error
+   1. layout8.json (IDs 6, 15): 66.67% error
+   1. layout8.json (IDs 8, 11): 66.67% error
+   1. layout8.json (IDs 13, 15): 66.67% error
+
+Model: questions with highest error rates
+Showing 4 of 400 entries:
+   1. layout1.json (IDs 2, 10): 100.00% error
+   1. layout1.json (IDs 2, 14): 100.00% error
+   1. layout1.json (IDs 6, 14): 100.00% error
+   1. layout1.json (IDs 10, 14): 100.00% error
+  136 additional entries tied at the cutoff; use --include-ties to show them.
+  One prediction per question: errors are either 0% or 100%.
+
+Human: UIs with highest error rates
+Showing 2 of 8 entries:
+   1. layout3.json: 33.33% error
+   1. layout5.json: 33.33% error
+
+Model: UIs with highest error rates
+Showing 2 of 40 entries:
+   1. layout6.json: 60.00% error
+   1. layout32.json: 60.00% error
+  1 additional entries tied at the cutoff; use --include-ties to show them.
+
+Human: UIs with longest mean response times
+Showing 2 of 8 entries:
+   1. layout6.json: 4960.0 ms
+   2. layout5.json: 3128.4 ms
+
+Model: UIs with most MCMC iterations
+Showing 2 of 40 entries:
+   1. layout31.json: 2510 iterations
+   2. layout1.json: 1867 iterations

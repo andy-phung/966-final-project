@@ -1,0 +1,3 @@
+rank,tree_file,n_questions,n_errors,error_rate,accuracy
+1,layout6.json,10,6,0.6,0.4
+1,layout32.json,10,6,0.6,0.4
